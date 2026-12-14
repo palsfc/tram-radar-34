@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Radar 34 - Cổng Thông Tin & Tra Cứu Văn Bản</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      background-color: #f2f4f7;
+      color: #1f2937;
+    }
+
+    /* 1. TOP BANNER */
+    .top-banner {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, #e8f4fc 0%, #ffffff 50%, #e8f4fc 100%);
+      border-bottom: 2px solid #155da2;
+      padding: 16px 20px 18px;
+    }
+
+    .banner-bg-drum {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      transform: scale(1.18);
+      mix-blend-mode: multiply;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .banner-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slogan {
+      align-self: flex-end;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 16px;
+      color: #1e293b;
+      border-bottom: 1.5px solid #334155;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .logo-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid #b91c1c;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+
+    .title-block h1 {
+      font-family: 'Orbitron', 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      font-size: 48px;
+      color: #b91c1c;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .sub-org {
+      margin-top: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.45;
+      text-transform: uppercase;
+      text-shadow: 1px 1px 0px #ffffff;
+    }
+
+    /* 2. THANH MENU XANH DƯƠNG */
+    .navbar {
+      background-color: #155da2;
+      border-bottom: 2px solid #0e4377;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 12px;
+    }
+
+    .nav-item {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background-color: #0e4377;
+      color: #fde047;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 245px;
+      background-color: #f9f9f6;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+      border: 1px solid #d1d5db;
+      z-index: 999;
+    }
+
+    .dropdown:hover .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown:hover > .nav-item {
+      background-color: #0e4377;
+      color: #fde047;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1f2937;
+      text-decoration: none;
+      line-height: 1.4;
+      border-bottom: 1px dashed #cbd5e1;
+      cursor: pointer;
+    }
+
+    .dropdown-menu a:last-child { border-bottom: none; }
+    .dropdown-menu a:hover {
+      background-color: #155da2;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* 3. DẢI THÔNG BÁO, NGÀY GIỜ & TÀI KHOẢN */
+    .ticker-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #d1d5db;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+
+    .ticker-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .badge-event {
+      background: #d91e2a;
+      color: #fff;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .ticker-text {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .ticker-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-box {
+      color: #374151;
+      font-size: 12.5px;
+      white-space: nowrap;
+      border-left: 1px solid #d1d5db;
+      padding-left: 12px;
+    }
+
+    .auth-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-left: 1px solid #d1d5db;
+      padding-left: 10px;
+    }
+
+    .btn-sm {
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .btn-sm:hover { opacity: 0.9; }
+    .btn-login { background: #155da2; color: #fff; }
+    .btn-write { background: #059669; color: #fff; }
+    .btn-admin { background: #b91c1c; color: #fff; }
+    .btn-logout { background: #e2e8f0; color: #1e293b; }
+
+    /* 4. DANH MỤC VĂN BẢN & MÃ QR */
+    .main-container {
+      max-width: 1140px;
+      margin: 22px auto;
+      padding: 0 14px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #d1d5db;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #155da2;
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #d91e2a;
+      margin-bottom: -2px;
+    }
+
+    .search-box input {
+      padding: 6px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 13px;
+      width: 240px;
+      margin-bottom: 6px;
+      background: #fff;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .doc-card {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-top: 3px solid #155da2;
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .doc-code {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #d91e2a;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .doc-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.4;
+      min-height: 42px;
+      margin-bottom: 12px;
+    }
+
+    .qr-wrapper {
+      padding: 10px;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-view { background: #155da2; color: #fff; }
+    .btn-dl { background: #e2e8f0; color: #1e293b; }
+
+    /* 5. CHUYÊN MỤC BÀI VIẾT */
+    .article-section {
+      max-width: 1140px;
+      margin: 22px auto 0;
+      padding: 0 14px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+.section-header-red,
+#articleSectionHeading {
+  font-family: 'Barlow Condensed', Arial, sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  color: #0d457c !important;
+  -webkit-text-fill-color: #0d457c !important;
+  -webkit-text-stroke: 0px !important;
+  text-shadow: none !important;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.section-header-red {
+  border-bottom: 2.5px solid #155da2 !important;
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+    .article-list {
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 6px;
+      padding: 6px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .article-item {
+      display: flex;
+      gap: 20px;
+      padding: 18px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .article-item:last-child { border-bottom: none; }
+
+    .article-thumb {
+      flex-shrink: 0;
+      width: 240px;
+      height: 150px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      background: #f1f5f9;
+    }
+
+    .article-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .article-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .article-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .article-title:hover { color: #155da2; }
+
+    .article-meta {
+      font-size: 12.5px;
+      color: #6b7280;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .article-summary {
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.55;
+    }
+
+    /* 6. CỬA SỔ POPUP (MODAL) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-box.wide { max-width: 860px; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 { font-size: 16.5px; color: #155da2; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+      line-height: 1;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .form-group textarea { min-height: 150px; resize: vertical; }
+
+    .tab-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .tab-btn.active { background: #155da2; color: #fff; border-color: #155da2; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+
+    .admin-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    footer {
+      margin-top: 32px;
+      background: #155da2;
+      color: #fff;
+      text-align: center;
+      padding: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 768px) {
+      .header-banner img, .logo { max-width: 70px !important; height: auto; }
+      .main-title, h1 {
+        font-size: clamp(22px, 7.5vw, 32px) !important;
+        line-height: 1.2 !important;
+        white-space: nowrap;
+        margin: 8px 0 !important;
+      }
+      .sub-title, .slogan { font-size: 12px !important; line-height: 1.4 !important; padding: 0 10px; }
+      .navbar, .menu-list {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 10px !important;
+        gap: 8px;
+      }
+      .navbar a, .menu-list a { white-space: nowrap !important; font-size: 13px !important; padding: 6px 12px !important; }
+      .article-item { flex-direction: column; gap: 12px; }
+      .article-thumb { width: 100%; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BANNER CHÍNH -->
+  <header class="top-banner">
+    <img src="trong-dong.jpg" alt="" class="banner-bg-drum" />
+    <div class="banner-inner">
+      <div class="slogan">Vì sự nghiệp bảo vệ bầu trời Tổ quốc!</div>
+      <div class="brand-row">
+        <div class="logo-wrap" title="Logo Radar VRS-2DM">
+          <img src="logo-vrs2dm.png" alt="Logo Radar VRS-2DM" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none; width:56px; height:56px;" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="#b91c1c" stroke-width="2.5" fill="#fef2f2"/>
+            <circle cx="32" cy="32" r="19" stroke="#155da2" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="32" cy="32" r="10" stroke="#155da2" stroke-width="1.5"/>
+            <path d="M32 32 L50 16" stroke="#d91e2a" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="3" fill="#d91e2a"/>
+            <text x="32" y="54" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#111827">VRS-2DM</text>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>Trạm Radar 34</h1>
+          <div class="sub-org">
+            TRUNG ĐOÀN 294 - SƯ ĐOÀN 367 - QUÂN CHỦNG PHÒNG KHÔNG - KHÔNG QUÂN<br/>
+            "ĐOÀN KẾT, KỶ CƯƠNG, SÁNG TẠO, AN TOÀN, QUYẾT THẮNG"
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH MENU -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="nav-item active" id="nav-home" onclick="showArticlesView('ALL', this)">TRANG CHỦ</a>
+      <a class="nav-item" onclick="showArticlesView('Quốc phòng - An ninh', this)">QUỐC PHÒNG - AN NINH</a>
+      <a class="nav-item" id="nav-docs" onclick="showDocsView(this)">QUY CHẾ - QUY ĐỊNH</a>
+      <div class="dropdown">
+        <a class="nav-item" onclick="showArticlesView('Bảo vệ nền tảng tư tưởng của Đảng', this)">BẢO VỆ NỀN TẢNG TƯ TƯỞNG CỦA ĐẢNG</a>
+        <div class="dropdown-menu">
+          <a onclick="showArticlesView('Phòng, chống Diễn biến hòa bình', this.closest('.dropdown').querySelector('.nav-item'))">Phòng, chống "Diễn biến hòa bình"</a>
+          <a onclick="showArticlesView('Phòng, chống Tự diễn biến, tự chuyển hóa', this.closest('.dropdown').querySelector('.nav-item'))">Phòng, chống "Tự diễn biến, tự chuyển hóa"</a>
+          <a onclick="showArticlesView('Nhân vật sự kiện', this.closest('.dropdown').querySelector('.nav-item'))">Nhân vật sự kiện</a>
+        </div>
+      </div>
+      <a class="nav-item" onclick="showArticlesView('Chuyển đổi số', this)">CHUYỂN ĐỔI SỐ</a>
+      <a href="https://docbao.qdnd.vn/" target="_blank" rel="noopener" class="nav-item">ĐỌC BÁO IN</a>
+      <a href="https://media.qdnd.vn/" target="_blank" rel="noopener" class="nav-item">VIDEO-AUDIO</a>
+    </div>
+  </nav>
+
+  <!-- DẢI THÔNG BÁO, NGÀY GIỜ & ĐĂNG NHẬP/DUYỆT BÀI -->
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <div class="ticker-left">
+        <span class="badge-event">Thông báo</span>
+        <span class="ticker-text" id="tickerMessage">Chào mừng đồng chí đến với Cổng thông tin điện tử Trạm Radar 34</span>
+      </div>
+      <div class="ticker-right">
+        <div class="date-box" id="currentDate"></div>
+        <div class="auth-controls" id="authControls">
+          <button type="button" class="btn-sm btn-login" onclick="openAuthModal()">Đăng nhập / Đăng ký</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHU VỰC 1: DANH SÁCH BÀI VIẾT -->
+  <section id="articleSection" class="article-section">
+    <div class="section-header-red">
+      <span id="articleSectionHeading">TIN HOẠT ĐỘNG &amp; BẢO VỆ NỀN TẢNG TƯ TƯỞNG CỦA ĐẢNG</span>
+      <button type="button" id="resetCatBtn" class="btn-sm btn-logout" style="display:none;" onclick="showArticlesView('ALL', document.getElementById('nav-home'))">Xem tất cả bài viết</button>
+    </div>
+    <div class="article-list" id="articleList">
+      <p style="padding:18px 0; color:#6b7280; text-align:center;">Đang tải danh sách bài viết...</p>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 2: DANH SÁCH 4 FILE PDF VÀ MÃ QR (HIỆN KHI ẤN "QUY CHẾ - QUY ĐỊNH") -->
+  <main class="main-container" id="docsSection" style="display:none;">
+    <div class="section-header">
+      <div class="section-title">Danh mục văn bản &amp; Mã QR (Quy chế - Quy định)</div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Từ khóa tìm kiếm văn bản..." />
+      </div>
+    </div>
+    <div class="doc-grid" id="docGrid"></div>
+  </main>
+
+  <footer>
+    Cổng thông tin tra cứu điện tử - Trạm Radar 34 - Trung đoàn 294 - Sư đoàn 367 - Quân chủng PKKQ
+  </footer>
+
+  <!-- MODAL 1: ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Tài khoản Cộng tác viên &amp; Quản trị</h3>
+        <button type="button" class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="tab-switch">
+        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button type="button" class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="registerFields" style="display:none;">
+          <div class="form-group">
+            <label>Họ và tên (kèm cấp bậc) *</label>
+            <input type="text" id="regName" placeholder="Ví dụ: Thượng úy Lê Trung Thông" />
+          </div>
+          <div class="form-group">
+            <label>Đơn vị / Bộ phận công tác</label>
+            <input type="text" id="regUnit" placeholder="Ví dụ: Trạm Radar 34 / Trung đội Thông tin" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email đăng nhập *</label>
+          <input type="email" id="authEmail" required placeholder="nhapemail@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu (tối thiểu 6 ký tự) *</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="******" />
+        </div>
+        <button type="submit" class="btn-sm btn-login" style="width:100%; padding:10px; font-size:14px;" id="authSubmitBtn">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GỬI BÀI VIẾT MỚI & BÀI CỦA TÔI -->
+  <div class="modal-backdrop" id="writeModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>✍️ Gửi bài viết mới (Chờ Quản trị duyệt)</h3>
+        <button type="button" class="close-btn" onclick="closeModal('writeModal')">&times;</button>
+      </div>
+      <form id="articleForm" onsubmit="handleArticleSubmit(event)">
+        <div class="form-group">
+          <label>Tiêu đề bài viết *</label>
+          <input type="text" id="artTitle" required placeholder="Nhập tiêu đề bài viết..." />
+        </div>
+        <div class="form-group">
+          <label>Chuyên mục *</label>
+          <select id="artCategory" required>
+            <option value="Bảo vệ nền tảng tư tưởng của Đảng">Bảo vệ nền tảng tư tưởng của Đảng</option>
+            <option value="Phòng, chống Diễn biến hòa bình">Phòng, chống "Diễn biến hòa bình"</option>
+            <option value="Phòng, chống Tự diễn biến, tự chuyển hóa">Phòng, chống "Tự diễn biến, tự chuyển hóa"</option>
+            <option value="Nhân vật sự kiện">Nhân vật sự kiện</option>
+            <option value="Quốc phòng - An ninh">Quốc phòng - An ninh</option>
+            <option value="Chuyển đổi số">Chuyển đổi số</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ảnh minh họa bài viết (chọn từ máy tính/điện thoại)</label>
+          <input type="file" id="artImage" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label>Đoạn tóm tắt ngắn</label>
+          <input type="text" id="artSummary" placeholder="Tóm tắt 1-2 câu nội dung chính hiển thị ngoài danh sách..." />
+        </div>
+        <div class="form-group">
+          <label>Nội dung chi tiết bài viết *</label>
+          <textarea id="artContent" required placeholder="Nhập toàn văn nội dung bài viết tại đây..."></textarea>
+        </div>
+        <button type="submit" class="btn-sm btn-write" style="width:100%; padding:10px; font-size:14px;" id="artSubmitBtn">Gửi bài lên Ban biên tập</button>
+      </form>
+
+      <div style="margin-top:22px; border-top:2px solid #e2e8f0; padding-top:14px;">
+        <h4 style="margin-bottom:10px; color:#334155;">Danh sách bài viết bạn đã gửi</h4>
+        <div id="myArticlesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BẢNG QUẢN TRỊ DUYỆT BÀI (ADMIN) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>🛡️ Quản trị Ban biên tập - Duyệt &amp; Quản lý bài viết</h3>
+        <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+      </div>
+      <div id="adminArticlesList">Đang tải...</div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ĐỌC CHI TIẾT BÀI VIẾT -->
+  <div class="modal-backdrop" id="readModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="readCategory" style="font-size:13px; text-transform:uppercase; color:#b91c1c;">CHUYÊN MỤC</h3>
+        <button type="button" class="close-btn" onclick="closeModal('readModal')">&times;</button>
+      </div>
+      <h2 id="readTitle" style="font-size:21px; line-height:1.4; margin-bottom:8px; color:#0f172a;"></h2>
+      <div id="readMeta" style="font-size:13px; color:#64748b; margin-bottom:14px; font-style:italic;"></div>
+      <div id="readImgWrap" style="margin-bottom:16px; display:none;">
+        <img id="readImg" src="" alt="" style="width:100%; max-height:380px; object-fit:cover; border-radius:6px;" />
+      </div>
+      <div id="readContent" style="font-size:15px; line-height:1.7; color:#1e293b; white-space:pre-line;"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1. HIỂN THỊ NGÀY GIỜ NGAY LẬP TỨC
+    const days = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+    const now = new Date();
+    document.getElementById("currentDate").textContent =
+      "🕒 " + days[now.getDay()] + ", ngày " + now.getDate() + " tháng " + (now.getMonth() + 1) + " , " + now.getFullYear();
+
+    // 2. CÁC HÀM ĐIỀU KHIỂN GIAO DIỆN & MODAL (LUÔN CHẠY ĐỘC LẬP)
+    let authMode = "login";
+    let currentFilterCat = "ALL";
+    let allApprovedArticles = [];
+    let currentUser = null;
+    let currentProfile = null;
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
+      document.getElementById("registerFields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Đăng nhập" : "Đăng ký tài khoản";
+    }
+
+    function setActiveNav(el) {
+      document.querySelectorAll(".nav-item").forEach(function(item) {
+        item.classList.remove("active");
+      });
+      if (el) el.classList.add("active");
+    }
+
+    // 3. DANH MỤC 4 VĂN BẢN & MÃ QR (HIỆN KHI BẤM "QUY CHẾ - QUY ĐỊNH")
+    const documents = [
+      {
+        code: "QĐ 5777/QĐ-BQP",
+        title: "Quyết định 5777 về Ban hành Bộ quy tắc ứng xử trong Quân đội nhân dân Việt Nam",
+        file: "pdf/qd-5777.pdf"
+      },
+      {
+        code: "CÔNG VĂN 3605",
+        title: "Về việc tăng cường công tác giáo dục chính trị, quản lý tư tưởng, kỷ luật và...",
+        file: "pdf/cv-3605.pdf"
+      },
+      {
+        code: "CÔNG VĂN 3605 PL01",
+        title: "Nội dung quy trình tiến hành công tác quản lý tư tưởng quân nhân theo quy chế 775 của TCCT",
+        file: "pdf/cv-3605-pl01.pdf"
+      },
+      {
+        code: "CÔNG VĂN 3605 PL02",
+        title: "Một số tình huống tư tưởng thường hay nảy sinh và gợi ý biện pháp xử lý",
+        file: "pdf/cv-3605-pl02.pdf"
+      }
+    ];
+
+    const baseUrl = new URL("./", window.location.href).href;
+    const grid = document.getElementById("docGrid");
+
+    function renderDocs(filterText) {
+      filterText = filterText || "";
+      grid.innerHTML = "";
+      const keyword = filterText.trim().toLowerCase();
+
+      documents.forEach(function(doc, index) {
+        if (keyword && doc.title.toLowerCase().indexOf(keyword) === -1 && doc.code.toLowerCase().indexOf(keyword) === -1) {
+          return;
+        }
+
+        const pdfUrl = new URL(doc.file, baseUrl).href;
+        const card = document.createElement("div");
+        card.className = "doc-card";
+        card.innerHTML =
+          '<div class="doc-code">' + doc.code + '</div>' +
+          '<div class="doc-name">' + doc.title + '</div>' +
+          '<div class="qr-wrapper" id="qr-container-' + index + '"></div>' +
+          '<div class="btn-group">' +
+            '<a class="btn btn-view" href="' + pdfUrl + '" target="_blank" rel="noopener">Xem văn bản</a>' +
+            '<button type="button" class="btn btn-dl" onclick="downloadQR(' + index + ', \'' + doc.code + '\')">Tải mã QR</button>' +
+          '</div>';
+        grid.appendChild(card);
+
+        if (window.QRCode) {
+          new QRCode(document.getElementById("qr-container-" + index), {
+            text: pdfUrl,
+            width: 150,
+            height: 150,
+            colorDark: "#111827",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    }
+
+    function downloadQR(index, code) {
+      const container = document.getElementById("qr-container-" + index);
+      if (!container) return;
+
+      const img = container.querySelector("img");
+      const canvas = container.querySelector("canvas");
+      const source = (img && img.src) ? img : canvas;
+      if (!source) return;
+
+      const padding = 24;
+      const width = source.naturalWidth || source.width || 256;
+      const height = source.naturalHeight || source.height || 256;
+
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = width + padding * 2;
+      exportCanvas.height = height + padding * 2;
+
+      const ctx = exportCanvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      ctx.drawImage(source, padding, padding, width, height);
+
+      const fileName = "QR_" + code.replace(/[^a-zA-Z0-9]/g, "_") + ".png";
+
+      exportCanvas.toBlob(function(blob) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+      }, "image/png");
+    }
+
+    function showDocsView(navEl) {
+      setActiveNav(navEl);
+      document.getElementById("articleSection").style.display = "none";
+      document.getElementById("docsSection").style.display = "block";
+      document.getElementById("tickerMessage").textContent =
+        "Quét mã QR bằng camera điện thoại để xem trực tiếp nội dung từng văn bản PDF";
+      renderDocs(document.getElementById("searchInput").value);
+    }
+
+    function showArticlesView(cat, navEl) {
+      setActiveNav(navEl);
+      document.getElementById("docsSection").style.display = "none";
+      document.getElementById("articleSection").style.display = "block";
+      document.getElementById("tickerMessage").textContent =
+        "Chào mừng đồng chí đến với Cổng thông tin điện tử Trạm Radar 34";
+      filterCategory(cat);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function(e) {
+      renderDocs(e.target.value);
+    });
+
+    // 4. KẾT NỐI SUPABASE (CÓ BỌC LỖI AN TOÀN)
+    const SUPABASE_URL = "https://vmqefwwdhgwcadesbyeh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_czeXfO7fvxdK-lSk1A3bdw_-iqn6zhp";
+    let sb = null;
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.error("Supabase init error:", e);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!sb) {
+        alert("Không tải được thư viện Supabase. Vui lòng kiểm tra kết nối mạng!");
+        return;
+      }
+
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const btn = document.getElementById("authSubmitBtn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Đang xử lý...";
+
+      try {
+        if (authMode === "register") {
+          const fullName = document.getElementById("regName").value.trim();
+          const unitInfo = document.getElementById("regUnit").value.trim();
+          if (!fullName) {
+            alert("Vui lòng nhập Họ và tên (kèm cấp bậc)!");
+            return;
+          }
+
+          const res = await sb.auth.signUp({
+            email: email,
+            password: password,
+            options: { data: { full_name: fullName, unit_info: unitInfo } }
+          });
+
+          if (res.error) {
+            alert("Lỗi đăng ký: " + res.error.message);
+            return;
+          }
+
+          alert("Đăng ký tài khoản thành công!");
+          closeModal("authModal");
+        } else {
+          const res = await sb.auth.signInWithPassword({ email: email, password: password });
+          if (res.error) {
+            alert("Đăng nhập không thành công: " + res.error.message);
+            return;
+          }
+          closeModal("authModal");
+        }
+        await checkSession();
+      } catch (err) {
+        alert("Lỗi kết nối: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      renderAuthBar();
+    }
+
+    async function checkSession() {
+      if (!sb) {
+        document.getElementById("articleList").innerHTML =
+          '<p style="padding:18px 0; color:#6b7280; text-align:center;">Chưa có bài viết nào được duyệt đăng trong chuyên mục này.</p>';
+        return;
+      }
+
+      try {
+        const sessionRes = await sb.auth.getSession();
+        const session = sessionRes.data ? sessionRes.data.session : null;
+
+        if (session && session.user) {
+          currentUser = session.user;
+          const profRes = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+          currentProfile = profRes.data || {
+            full_name: (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email,
+            unit_info: (currentUser.user_metadata && currentUser.user_metadata.unit_info) || "",
+            role: "member"
+          };
+        } else {
+          currentUser = null;
+          currentProfile = null;
+        }
+        await renderAuthBar();
+        await loadApprovedArticles();
+      } catch (err) {
+        console.error("Session check error:", err);
+        document.getElementById("articleList").innerHTML =
+          '<p style="padding:18px 0; color:#6b7280; text-align:center;">Chưa có bài viết nào được duyệt đăng trong chuyên mục này.</p>';
+      }
+    }
+
+    async function renderAuthBar() {
+      const bar = document.getElementById("authControls");
+      if (!currentUser || !currentProfile) {
+        bar.innerHTML = '<button type="button" class="btn-sm btn-login" onclick="openAuthModal()">Đăng nhập / Đăng ký</button>';
+        return;
+      }
+
+      let pendingBadge = "";
+      if (currentProfile.role === "admin") {
+        const countRes = await sb.from("articles").select("*", { count: "exact", head: true }).eq("status", "pending");
+        pendingBadge = '<button type="button" class="btn-sm btn-admin" onclick="openAdminModal()">🛡️ Duyệt bài (' + (countRes.count || 0) + ')</button>';
+      }
+
+      bar.innerHTML =
+        '<span style="font-weight:700; color:#155da2; font-size:12.5px;">👤 ' + currentProfile.full_name + (currentProfile.role === "admin" ? " (Quản trị)" : "") + '</span>' +
+        '<button type="button" class="btn-sm btn-write" onclick="openWriteModal()">✍️ Gửi bài viết</button>' +
+        pendingBadge +
+        '<button type="button" class="btn-sm btn-logout" onclick="handleLogout()">Thoát</button>';
+    }
+
+    async function openWriteModal() {
+      document.getElementById("writeModal").classList.add("open");
+      await loadMyArticles();
+    }
+
+    async function handleArticleSubmit(e) {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) {
+        alert("Vui lòng đăng nhập lại!");
+        return;
+      }
+
+      const btn = document.getElementById("artSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi bài...";
+
+      try {
+        let imageUrl = "";
+        const fileInput = document.getElementById("artImage");
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const fileName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, "_");
+          const upRes = await sb.storage.from("article-images").upload(fileName, file);
+          if (upRes.error) {
+            alert("Lỗi tải ảnh: " + upRes.error.message);
+            return;
+          }
+          const pubRes = sb.storage.from("article-images").getPublicUrl(fileName);
+          imageUrl = pubRes.data.publicUrl;
+        }
+
+        const title = document.getElementById("artTitle").value.trim();
+        const category = document.getElementById("artCategory").value;
+        const summary = document.getElementById("artSummary").value.trim();
+        const content = document.getElementById("artContent").value.trim();
+
+        const insRes = await sb.from("articles").insert([{
+          title: title,
+          category: category,
+          summary: summary || content.slice(0, 180) + "...",
+          content: content,
+          image_url: imageUrl,
+          author_id: currentUser.id,
+          author_name: currentProfile.full_name + (currentProfile.unit_info ? " - " + currentProfile.unit_info : ""),
+          status: "pending"
+        }]);
+
+        if (insRes.error) {
+          alert("Lỗi gửi bài: " + insRes.error.message);
+          return;
+        }
+
+        alert("Đã gửi bài thành công! Bài viết đang ở trạng thái Chờ Quản trị duyệt.");
+        document.getElementById("articleForm").reset();
+        await loadMyArticles();
+        await renderAuthBar();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi bài lên Ban biên tập";
+      }
+    }
+
+    async function loadMyArticles() {
+      const box = document.getElementById("myArticlesList");
+      const res = await sb.from("articles").select("*").eq("author_id", currentUser.id).order("created_at", { ascending: false });
+      const data = res.data;
+      if (!data || data.length === 0) {
+        box.innerHTML = '<p style="color:#64748b; font-size:13px;">Bạn chưa gửi bài viết nào.</p>';
+        return;
+      }
+      box.innerHTML = data.map(function(a) {
+        const stLabel = a.status === "approved" ? '<span class="status-pill status-approved">✅ Đã đăng</span>'
+          : a.status === "rejected" ? '<span class="status-pill status-rejected">❌ Từ chối</span>'
+          : '<span class="status-pill status-pending">⏳ Chờ duyệt</span>';
+        return '<div style="padding:8px 0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<span style="font-size:13.5px; font-weight:600;">' + a.title + '</span>' + stLabel + '</div>';
+      }).join("");
+    }
+
+    async function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+      await loadAdminArticles();
+    }
+
+    async function loadAdminArticles() {
+      const box = document.getElementById("adminArticlesList");
+      const res = await sb.from("articles").select("*").order("created_at", { ascending: false });
+      if (res.error) {
+        box.innerHTML = "Lỗi tải dữ liệu: " + res.error.message;
+        return;
+      }
+      const data = res.data;
+      if (!data || data.length === 0) {
+        box.innerHTML = "<p>Chưa có bài viết nào trong hệ thống.</p>";
+        return;
+      }
+
+      box.innerHTML = data.map(function(a) {
+        const stLabel = a.status === "approved" ? '<span class="status-pill status-approved">✅ Đã duyệt đăng</span>'
+          : a.status === "rejected" ? '<span class="status-pill status-rejected">❌ Đã từ chối</span>'
+          : '<span class="status-pill status-pending">⏳ Chờ duyệt</span>';
+        return '<div class="admin-card">' +
+          '<div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;"><strong>' + a.title + '</strong>' + stLabel + '</div>' +
+          '<div style="font-size:12px; color:#64748b; margin-bottom:8px;">Tác giả: <b>' + a.author_name + '</b> | Chuyên mục: <b>' + a.category + '</b> | Ngày gửi: ' + new Date(a.created_at).toLocaleDateString("vi-VN") + '</div>' +
+          (a.image_url ? '<img src="' + a.image_url + '" style="max-height:140px; border-radius:4px; margin-bottom:8px; display:block;" />' : '') +
+          '<p style="font-size:13px; color:#334155; margin-bottom:10px; white-space:pre-line;">' + a.content + '</p>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            (a.status !== "approved" ? '<button type="button" class="btn-sm btn-write" onclick="updateArticleStatus(\'' + a.id + '\', \'approved\')">✅ Duyệt đăng lên web</button>' : '') +
+            (a.status === "pending" ? '<button type="button" class="btn-sm btn-logout" onclick="updateArticleStatus(\'' + a.id + '\', \'rejected\')">Từ chối</button>' : '') +
+            '<button type="button" class="btn-sm btn-admin" onclick="deleteArticle(\'' + a.id + '\')">🗑️ Xóa bài</button>' +
+          '</div></div>';
+      }).join("");
+    }
+
+    async function updateArticleStatus(id, newStatus) {
+      const res = await sb.from("articles").update({ status: newStatus }).eq("id", id);
+      if (res.error) return alert("Lỗi cập nhật: " + res.error.message);
+      await loadAdminArticles();
+      await loadApprovedArticles();
+      await renderAuthBar();
+    }
+
+    async function deleteArticle(id) {
+      if (!confirm("Bạn có chắc muốn xóa vĩnh viễn bài viết này?")) return;
+      const res = await sb.from("articles").delete().eq("id", id);
+      if (res.error) return alert("Lỗi xóa bài: " + res.error.message);
+      await loadAdminArticles();
+      await loadApprovedArticles();
+      await renderAuthBar();
+    }
+
+    async function loadApprovedArticles() {
+      const res = await sb.from("articles").select("*").eq("status", "approved").order("created_at", { ascending: false });
+      allApprovedArticles = res.data || [];
+      renderArticles();
+    }
+
+    function filterCategory(cat) {
+      currentFilterCat = cat;
+      document.getElementById("articleSectionHeading").textContent =
+        cat === "ALL" ? "TIN HOẠT ĐỘNG & BẢO VỆ NỀN TẢNG TƯ TƯỞNG CỦA ĐẢNG" : cat.toUpperCase();
+      document.getElementById("resetCatBtn").style.display = cat === "ALL" ? "none" : "inline-block";
+      renderArticles();
+    }
+
+    function renderArticles() {
+      const listEl = document.getElementById("articleList");
+      const filtered = currentFilterCat === "ALL"
+        ? allApprovedArticles
+        : allApprovedArticles.filter(function(a) { return a.category === currentFilterCat; });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p style="padding:18px 0; color:#6b7280; text-align:center;">Chưa có bài viết nào được duyệt đăng trong chuyên mục này.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(a) {
+        return '<article class="article-item">' +
+          '<div class="article-thumb" onclick="openReadModal(\'' + a.id + '\')">' +
+            '<img src="' + (a.image_url || "trong-dong.jpg") + '" alt="' + a.title + '" />' +
+          '</div>' +
+          '<div class="article-body">' +
+            '<div class="article-title" onclick="openReadModal(\'' + a.id + '\')">' + a.title + '</div>' +
+            '<div class="article-meta">📅 ' + new Date(a.created_at).toLocaleDateString("vi-VN") + ' • ✍️ ' + a.author_name + ' • 📂 ' + a.category + '</div>' +
+            '<p class="article-summary">Tóm tắt: ' + (a.summary || "") + '</p>' +
+          '</div></article>';
+      }).join("");
+    }
+
+    function openReadModal(id) {
+      const art = allApprovedArticles.find(function(x) { return x.id === id; });
+      if (!art) return;
+      document.getElementById("readCategory").textContent = art.category;
+      document.getElementById("readTitle").textContent = art.title;
+      document.getElementById("readMeta").textContent =
+        "Đăng ngày " + new Date(art.created_at).toLocaleDateString("vi-VN") + " | Tác giả: " + art.author_name;
+      if (art.image_url) {
+        document.getElementById("readImgWrap").style.display = "block";
+        document.getElementById("readImg").src = art.image_url;
+      } else {
+        document.getElementById("readImgWrap").style.display = "none";
+      }
+      document.getElementById("readContent").textContent = art.content;
+      document.getElementById("readModal").classList.add("open");
+    }
+
+    // Chạy kiểm tra phiên đăng nhập & tải bài viết
+    checkSession();
+  </script>
+</body>
+</html>
