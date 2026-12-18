@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Radar 34 - Cổng Thông Tin & Tra Cứu Văn Bản</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- BANNER CHÍNH -->
+  <header class="top-banner">
+    <img src="trong-dong.jpg" alt="" class="banner-bg-drum" />
+    <div class="banner-inner">
+      <div class="slogan">Vì sự nghiệp bảo vệ bầu trời Tổ quốc!</div>
+      <div class="brand-row">
+        <div class="logo-wrap" title="Logo Radar VRS-2DM">
+          <img src="logo-vrs2dm.png" alt="Logo Radar VRS-2DM" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none; width:56px; height:56px;" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="#b91c1c" stroke-width="2.5" fill="#fef2f2"/>
+            <circle cx="32" cy="32" r="19" stroke="#155da2" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="32" cy="32" r="10" stroke="#155da2" stroke-width="1.5"/>
+            <path d="M32 32 L50 16" stroke="#d91e2a" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="3" fill="#d91e2a"/>
+            <text x="32" y="54" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#111827">VRS-2DM</text>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>Trạm Radar 34</h1>
+          <div class="sub-org">
+            TRUNG ĐOÀN 294 - SƯ ĐOÀN 367 - QUÂN CHỦNG PHÒNG KHÔNG - KHÔNG QUÂN<br/>
+            "ĐOÀN KẾT, KỶ CƯƠNG, SÁNG TẠO, AN TOÀN, QUYẾT THẮNG"
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH MENU -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="nav-item active" id="nav-home" onclick="showArticlesView('ALL', this)">TRANG CHỦ</a>
+      <a class="nav-item" onclick="showArticlesView('Quốc phòng - An ninh', this)">QUỐC PHÒNG - AN NINH</a>
+      <a class="nav-item" id="nav-docs" onclick="showDocsView(this)">QUY CHẾ - QUY ĐỊNH</a>
+      <div class="dropdown" id="partyDropdown">
+        <a class="nav-item" onclick="handleParentDropdownClick(event, 'Bảo vệ nền tảng tư tưởng của Đảng', this)">BẢO VỆ NỀN TẢNG TƯ TƯỞNG CỦA ĐẢNG</a>
+        <div class="dropdown-menu">
+          <a onclick="showArticlesView('Phòng, chống Diễn biến hòa bình', this.closest('.dropdown').querySelector('.nav-item'))">Phòng, chống "Diễn biến hòa bình"</a>
+          <a onclick="showArticlesView('Phòng, chống Tự diễn biến, tự chuyển hóa', this.closest('.dropdown').querySelector('.nav-item'))">Phòng, chống "Tự diễn biến, tự chuyển hóa"</a>
+          <a onclick="showArticlesView('Nhân vật sự kiện', this.closest('.dropdown').querySelector('.nav-item'))">Nhân vật sự kiện</a>
+        </div>
+      </div>
+      <a class="nav-item" onclick="showArticlesView('Chuyển đổi số', this)">CHUYỂN ĐỔI SỐ</a>
+      <a href="https://docbao.qdnd.vn/" target="_blank" rel="noopener" class="nav-item">ĐỌC BÁO IN</a>
+      <a href="https://media.qdnd.vn/" target="_blank" rel="noopener" class="nav-item">VIDEO-AUDIO</a>
+    </div>
+  </nav>
+
+  <!-- DẢI THÔNG BÁO, NGÀY GIỜ & ĐĂNG NHẬP/DUYỆT BÀI -->
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <div class="ticker-left">
+        <span class="badge-event">Thông báo</span>
+        <span class="ticker-text" id="tickerMessage">Chào mừng đồng chí đến với Cổng thông tin điện tử Trạm Radar 34</span>
+      </div>
+      <div class="ticker-right">
+        <div class="date-box" id="currentDate"></div>
+        <div class="auth-controls" id="authControls">
+          <button type="button" class="btn-sm btn-login" onclick="openAuthModal()">Đăng nhập / Đăng ký</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHU VỰC 1: DANH SÁCH BÀI VIẾT -->
+  <section id="articleSection" class="article-section">
+    <div class="section-header-red">
+      <span id="articleSectionHeading">TIN HOẠT ĐỘNG &amp; BẢO VỆ NỀN TẢNG TƯ TƯỞNG CỦA ĐẢNG</span>
+      <button type="button" id="resetCatBtn" class="btn-sm btn-logout" style="display:none;" onclick="showArticlesView('ALL', document.getElementById('nav-home'))">Xem tất cả bài viết</button>
+    </div>
+    <div class="article-list" id="articleList">
+      <p style="padding:18px 0; color:#6b7280; text-align:center;">Đang tải danh sách bài viết...</p>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 2: DANH SÁCH 4 FILE PDF VÀ MÃ QR -->
+  <main class="main-container" id="docsSection" style="display:none;">
+    <div class="section-header">
+      <div class="section-title">Danh mục văn bản &amp; Mã QR (Quy chế - Quy định)</div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Từ khóa tìm kiếm văn bản..." />
+      </div>
+    </div>
+    <div class="doc-grid" id="docGrid"></div>
+  </main>
+
+  <footer>
+    Cổng thông tin tra cứu điện tử - Trạm Radar 34 - Trung đoàn 294 - Sư đoàn 367 - Quân chủng PKKQ
+  </footer>
+
+  <!-- MODAL 1: ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Tài khoản Cộng tác viên &amp; Quản trị</h3>
+        <button type="button" class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="tab-switch">
+        <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button type="button" class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">Đăng ký mới</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="registerFields" style="display:none;">
+          <div class="form-group">
+            <label>Họ và tên (kèm cấp bậc) *</label>
+            <input type="text" id="regName" placeholder="Ví dụ: Thượng úy Lê Trung Thông" />
+          </div>
+          <div class="form-group">
+            <label>Đơn vị / Bộ phận công tác</label>
+            <input type="text" id="regUnit" placeholder="Ví dụ: Trạm Radar 34 / Trung đội Thông tin" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email đăng nhập *</label>
+          <input type="email" id="authEmail" required placeholder="nhapemail@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu (tối thiểu 6 ký tự) *</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="******" />
+        </div>
+        <button type="submit" class="btn-sm btn-login" style="width:100%; padding:10px; font-size:14px;" id="authSubmitBtn">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GỬI BÀI VIẾT MỚI & BÀI CỦA TÔI -->
+  <div class="modal-backdrop" id="writeModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>✍️ Gửi bài viết mới (Chờ Quản trị duyệt)</h3>
+        <button type="button" class="close-btn" onclick="closeModal('writeModal')">&times;</button>
+      </div>
+      <form id="articleForm" onsubmit="handleArticleSubmit(event)">
+        <div class="form-group">
+          <label>Tiêu đề bài viết *</label>
+          <input type="text" id="artTitle" required placeholder="Nhập tiêu đề bài viết..." />
+        </div>
+        <div class="form-group">
+          <label>Chuyên mục *</label>
+          <select id="artCategory" required>
+            <option value="Bảo vệ nền tảng tư tưởng của Đảng">Bảo vệ nền tảng tư tưởng của Đảng</option>
+            <option value="Phòng, chống Diễn biến hòa bình">Phòng, chống "Diễn biến hòa bình"</option>
+            <option value="Phòng, chống Tự diễn biến, tự chuyển hóa">Phòng, chống "Tự diễn biến, tự chuyển hóa"</option>
+            <option value="Nhân vật sự kiện">Nhân vật sự kiện</option>
+            <option value="Quốc phòng - An ninh">Quốc phòng - An ninh</option>
+            <option value="Chuyển đổi số">Chuyển đổi số</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ảnh minh họa bài viết (chọn từ máy tính/điện thoại)</label>
+          <input type="file" id="artImage" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label>Đoạn tóm tắt ngắn</label>
+          <input type="text" id="artSummary" placeholder="Tóm tắt 1-2 câu nội dung chính hiển thị ngoài danh sách..." />
+        </div>
+        <div class="form-group">
+          <label>Nội dung chi tiết bài viết *</label>
+          <textarea id="artContent" required placeholder="Nhập toàn văn nội dung bài viết tại đây..."></textarea>
+        </div>
+        <button type="submit" class="btn-sm btn-write" style="width:100%; padding:10px; font-size:14px;" id="artSubmitBtn">Gửi bài lên Ban biên tập</button>
+      </form>
+
+      <div style="margin-top:22px; border-top:2px solid #e2e8f0; padding-top:14px;">
+        <h4 style="margin-bottom:10px; color:#334155;">Danh sách bài viết bạn đã gửi</h4>
+        <div id="myArticlesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BẢNG QUẢN TRỊ DUYỆT BÀI (ADMIN) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>🛡️ Quản trị Ban biên tập - Duyệt &amp; Quản lý bài viết</h3>
+        <button type="button" class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+      </div>
+      <div id="adminArticlesList">Đang tải...</div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ĐỌC CHI TIẾT BÀI VIẾT -->
+  <div class="modal-backdrop" id="readModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="readCategory" style="font-size:13px; text-transform:uppercase; color:#b91c1c;">CHUYÊN MỤC</h3>
+        <button type="button" class="close-btn" onclick="closeModal('readModal')">&times;</button>
+      </div>
+      <h2 id="readTitle" style="font-size:21px; line-height:1.4; margin-bottom:8px; color:#0f172a;"></h2>
+      <div id="readMeta" style="font-size:13px; color:#64748b; margin-bottom:14px; font-style:italic;"></div>
+      <div id="readImgWrap" style="margin-bottom:16px; display:none;">
+        <img id="readImg" src="" alt="" style="width:100%; max-height:380px; object-fit:cover; border-radius:6px;" />
+      </div>
+      <div id="readContent" style="font-size:15px; line-height:1.7; color:#1e293b; white-space:pre-line;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: QUẢN LÝ DANH SÁCH TÀI KHOẢN (CHỈ ADMIN) -->
+  <div class="modal-backdrop" id="accountsModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>👥 Quản lý danh sách tài khoản hệ thống</h3>
+        <button type="button" class="close-btn" onclick="closeModal('accountsModal')">&times;</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <div id="accountsStatus" style="font-size:13.5px; font-weight:600; color:#334155;">Đang tải dữ liệu...</div>
+        <button type="button" class="btn-sm btn-login" onclick="loadAccountsList()">🔄 Làm mới danh sách</button>
+      </div>
+      <div class="table-scroll-wrap">
+        <table id="accountsTable" style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#f1f5f9; text-align:left;">
+              <th style="border:1px solid #cbd5e1; padding:8px;">STT</th>
+              <th style="border:1px solid #cbd5e1; padding:8px;">Họ và tên</th>
+              <th style="border:1px solid #cbd5e1; padding:8px;">Email</th>
+              <th style="border:1px solid #cbd5e1; padding:8px;">Đơn vị</th>
+              <th style="border:1px solid #cbd5e1; padding:8px;">Quyền (role)</th>
+              <th style="border:1px solid #cbd5e1; padding:8px;">Ngày tạo</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
